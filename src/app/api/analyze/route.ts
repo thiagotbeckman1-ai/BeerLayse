@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { analyzeBeerImage, AIError } from '@/lib/ai/provider';
-import { createClient } from '@/lib/supabase/server';
+import { getRequestUser } from '@/lib/supabase/request-user';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { FREE_LIMIT, PRO_LIMIT } from '@/lib/billing';
 
@@ -10,7 +10,7 @@ export const maxDuration = 60;
 const MAX_BASE64_CHARS = 8_000_000; // ~6 MB de imagem
 
 export async function POST(req: Request) {
-  const { data: { user } } = await createClient().auth.getUser();
+  const user = await getRequestUser(req);
   if (!user) return NextResponse.json({ error: 'Entre na sua conta para analisar.' }, { status: 401 });
 
   const body = await req.json().catch(() => null);
