@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "Beerlyze",
+    "slug": "beerlyze",
+    "scheme": "beerlyze",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": { "image": "./assets/splash.png", "resizeMode": "contain", "backgroundColor": "#2B3A85" },
+    "ios": {
+      "bundleIdentifier": "br.com.beerlyze.app",
+      "supportsTablet": false,
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "br.com.beerlyze.app",
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#2B3A85" }
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "O Beerlyze usa a câmera para fotografar o rótulo da cerveja.",
+          "photosPermission": "O Beerlyze acessa suas fotos para analisar rótulos de cerveja."
+        }
+      ]
+    ],
+    "experiments": { "typedRoutes": true }
+  }
+}
