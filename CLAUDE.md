@@ -17,6 +17,15 @@ Aplicativo Next.js 14 (App Router, TypeScript, Tailwind) que identifica cervejas
 - `supabase/migrations/`: schema, RLS e bucket privado `beer-photos`.
 - `src/components/WatermarkGenerator.tsx`: card 1080×1350 exportado com `html-to-image`.
 
+## Mobile (`mobile/`)
+
+- Expo SDK 58 + expo-router (rotas em `mobile/app`), TypeScript, Node >= 22.13.
+- Fala com o mesmo backend: `Authorization: Bearer <JWT do Supabase>` em `/api/analyze` e `/api/me`; diário e fotos direto no Supabase (RLS).
+- `getRequestUser` (`src/lib/supabase/request-user.ts`) identifica o usuário por cookie (web) ou Bearer (app). Use-o em rotas novas que o app também chame.
+- `mobile/src/lib/types.ts` espelha `BeerAnalysis`: mantenha em sincronia com `src/lib/ai/schema.ts`.
+- Só a anon key vai no app; nunca a service role.
+- Verificação: `cd mobile && npm run typecheck`.
+
 ## Convenções
 
 - Interface em português do Brasil; paleta definida em `tailwind.config.ts` (amostrada do logo).

@@ -19,3 +19,8 @@
 - O plano (`free`/`pro`) só é alterado pelo webhook do Stripe; o usuário não consegue editá-lo (RLS sem policy de update).
 - Fotos ficam em bucket privado, pasta = id do usuário, e são exibidas por URL assinada de 1 h.
 - Cobrança real exige Vercel Pro (o plano Hobby é só para uso não comercial).
+
+
+## App mobile
+
+O app entra por código de 6 dígitos. Inclua `{{ .Token }}` no template *Magic Link* do Supabase (veja [mobile/README.md](../mobile/README.md#login-por-código)).
