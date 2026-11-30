@@ -23,7 +23,15 @@ export async function POST(req: Request) {
   }
   if (!HANDLED.has(event.type)) return NextResponse.json({ received: true });
 
-  const sub = event.data.object as Stripe.Subscription;
+  // O Stripe não garante a ordem dos eventos: busca o estado atual da assinatura
+  // para que um evento antigo, entregue com atraso, não sobrescreva um mais novo.
+  const eventSub = event.data.object as Stripe.Subscription;
+  let sub: Stripe.Subscription;
+  try {
+    sub = await getStripe().subscriptions.retrieve(eventSub.id);
+  } catch {
+    return NextResponse.json({ error: 'Falha ao consultar a assinatura.' }, { status: 500 });
+  }
   const customerId = typeof sub.customer === 'string' ? sub.customer : sub.customer.id;
   // versões novas da API do Stripe movem o fim do período para dentro do item
   const periodEnd =
