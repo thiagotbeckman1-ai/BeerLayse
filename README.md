@@ -15,14 +15,20 @@
 - **Diário cervejeiro:** fotos em bucket privado do Supabase, com login por link no e-mail.
 - **Assinatura:** plano Pro mensal via Stripe, com cota mensal de análises.
 
+## Plataformas
+
+- **Web:** Next.js (esta pasta raiz).
+- **iOS e Android:** app Expo em [`mobile/`](mobile/README.md), usando o mesmo backend.
+
 ## Stack
 
-Next.js 14 (App Router) · TypeScript · Tailwind CSS · Lucide · Zod · Supabase (Auth, Postgres, Storage) · Stripe · `html-to-image`
+Web: Next.js 14 (App Router) · TypeScript · Tailwind CSS · Lucide · Zod · Supabase (Auth, Postgres, Storage) · Stripe · `html-to-image`
+Mobile: Expo (React Native) · expo-router · react-native-svg · react-native-view-shot
 
 ## Começando
 
 ```bash
-nvm use                       # Node 20
+nvm use                       # Node 22
 npm install
 cp .env.example .env.local    # preencha as chaves
 npm run dev                   # http://localhost:3000
@@ -48,6 +54,7 @@ src/
 ├── lib/ai/         schema Zod, prompts e provedores de IA
 ├── lib/supabase/   clientes de navegador, servidor e admin
 └── middleware.ts   exige login e renova a sessão
+mobile/               app iOS e Android (Expo)
 supabase/migrations/  schema, RLS e bucket privado
 docs/                 guias de configuração
 ```
