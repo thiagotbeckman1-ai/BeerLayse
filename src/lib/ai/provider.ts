@@ -60,14 +60,79 @@ async function callGemini(dataUrl: string): Promise<string> {
             parts: [{ text: USER_PROMPT }, { inlineData: { mimeType: mime, data: base64 } }],
           },
         ],
-        generationConfig: { temperature: 0.2, responseMimeType: 'application/json' },
+        generationConfig: {
+          temperature: 0.2,
+          maxOutputTokens: 8192,
+          responseMimeType: 'application/json',
+          responseSchema: GEMINI_RESPONSE_SCHEMA, // força o JSON no formato do BeerAnalysisSchema
+        },
       }),
     },
   );
-  if (!res.ok) throw new AIError(`Falha na API do Gemini (${res.status}).`);
+  if (!res.ok) {
+    console.error('[gemini] status', res.status, (await res.text()).slice(0, 500));
+    throw new AIError(`Falha na API do Gemini (${res.status}).`);
+  }
   const json = await res.json();
-  return json.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? '').join('') ?? '';
+  const candidate = json.candidates?.[0];
+  // ignora partes de raciocínio ("thought"): só o texto final é o JSON
+  const text: string =
+    candidate?.content?.parts
+      ?.filter((p: { thought?: boolean }) => !p.thought)
+      .map((p: { text?: string }) => p.text ?? '')
+      .join('') ?? '';
+  if (!text) console.error('[gemini] resposta vazia', candidate?.finishReason, JSON.stringify(json).slice(0, 500));
+  return text;
 }
+
+// Schema no formato OpenAPI aceito pelo Gemini, espelhando src/lib/ai/schema.ts
+const nota = { type: 'NUMBER' };
+const GEMINI_RESPONSE_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    identified: { type: 'BOOLEAN' },
+    confidence: { type: 'NUMBER' },
+    name: { type: 'STRING' },
+    brewery: { type: 'STRING', nullable: true },
+    style: { type: 'STRING' },
+    abv: { type: 'NUMBER', nullable: true },
+    ibu: { type: 'NUMBER', nullable: true },
+    estimated: { type: 'BOOLEAN' },
+    country: { type: 'STRING' },
+    servingTemp: { type: 'STRING' },
+    glass: { type: 'STRING' },
+    summary: { type: 'STRING' },
+    tastingNotes: { type: 'ARRAY', items: { type: 'STRING' } },
+    score: { type: 'NUMBER' },
+    sensory: {
+      type: 'OBJECT',
+      properties: {
+        bitterness: nota, sweetness: nota, body: nota, maltiness: nota, hoppiness: nota, fruitiness: nota,
+      },
+      required: ['bitterness', 'sweetness', 'body', 'maltiness', 'hoppiness', 'fruitiness'],
+    },
+    pairings: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          dish: { type: 'STRING' },
+          category: { type: 'STRING', enum: ['prato', 'petisco', 'queijo', 'sobremesa'] },
+          why: { type: 'STRING' },
+        },
+        required: ['dish', 'category', 'why'],
+      },
+    },
+  },
+  required: [
+    'identified', 'confidence', 'name', 'brewery', 'style', 'abv', 'ibu', 'estimated', 'country',
+    'servingTemp', 'glass', 'summary', 'tastingNotes', 'score', 'sensory', 'pairings',
+  ],
+  propertyOrdering: [
+    'identified', 'confidence', 'name', 'brewery', 'style', 'abv', 'ibu', 'estimated', 'country',
+    'servingTemp', 'glass', 'summary', 'tastingNotes', 'score', 'sensory', 'pairings',
+  ],
+};
 
 function extractJson(raw: string): unknown {
   const cleaned = raw.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
@@ -90,10 +155,14 @@ export async function analyzeBeerImage(dataUrl: string): Promise<BeerAnalysis> {
   try {
     parsed = extractJson(raw);
   } catch (e) {
+    console.error('[ai] JSON inválido', provider, raw.slice(0, 500));
     if (e instanceof AIError) throw e;
     throw new AIError('Não foi possível interpretar a resposta da IA.');
   }
   const result = BeerAnalysisSchema.safeParse(parsed);
-  if (!result.success) throw new AIError('A resposta da IA veio incompleta. Tente outra foto.');
+  if (!result.success) {
+    console.error('[ai] JSON fora do schema', provider, result.error.issues.slice(0, 5));
+    throw new AIError('A resposta da IA veio incompleta. Tente outra foto.');
+  }
   return result.data;
 }
