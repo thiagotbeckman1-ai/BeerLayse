@@ -30,4 +30,7 @@ export async function middleware(req: NextRequest) {
   return res;
 }
 
-export const config = { matcher: ['/((?!_next/static|_next/image|.*\\.(?:png|jpg|jpeg|svg|ico|webp)$).*)'] };
+// manifest e ícones ficam fora: o navegador busca sem sessão para instalar o app
+export const config = {
+  matcher: ['/((?!_next/static|_next/image|manifest.webmanifest|.*\\.(?:png|jpg|jpeg|svg|ico|webp)$).*)'],
+};

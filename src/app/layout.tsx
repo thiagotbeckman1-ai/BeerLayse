@@ -9,6 +9,9 @@ const body = Instrument_Sans({ subsets: ['latin'], variable: '--font-body' });
 export const metadata: Metadata = {
   title: 'Beerlyze — descubra a cerveja pelo rótulo',
   description: 'Fotografe uma cerveja e receba ficha técnica, harmonização e um card para compartilhar.',
+  applicationName: 'Beerlyze',
+  // iPhone: "Adicionar à Tela de Início" abre em tela cheia, com o nome curto
+  appleWebApp: { capable: true, title: 'Beerlyze', statusBarStyle: 'default' },
 };
 
 export const viewport: Viewport = { themeColor: '#2B3A85' };
